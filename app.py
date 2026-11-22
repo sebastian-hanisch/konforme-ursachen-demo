@@ -156,7 +156,7 @@ rows_s += [f"| {r['n_cal']} | {r['target']} % | {ev.pct(100 * r['mean'])} % | {e
 k4b.markdown("Abdeckung einer einzelnen Kalibrierung (Prozent beziehungsweise Prozentpunkte, " + f"{meta['spread_reps']} Kalibrierungen je Zeile):\n\n" + "\n".join(rows_s))
 pool_a, pool_b = (f"{v:,}".replace(",", ".") for v in meta["spread_pool"])   # nur die Zahlen umformatieren, nie den ganzen Satz
 st.caption(f"Die Simulation zieht Kalibrierpatienten mit Zurücklegen aus einem Vorrat von {pool_a} Patienten und misst die Abdeckung an {pool_b} anderen Patienten derselben Welt; "
-           "die Beta-Verteilung gilt für stetige Ergebnisse ohne Gleichstände. Beide Hälften sind endlich, darum liegt die Simulation etwas neben der Beta-Verteilung (siehe README).")
+           "die Beta-Verteilung gilt für stetige Scores ohne Gleichstände. Beide Hälften sind endlich, darum liegt die Simulation etwas neben der Beta-Verteilung (siehe README).")
 
 st.markdown("---")
 
@@ -167,8 +167,8 @@ with st.expander("🔧 Wie wir das erreichen – vollständiger Methodenvergleic
     with tab_v:
         st.markdown(UI.method_table(kz["summary"]))
         st.markdown(
-            "- **LAC:** Ergebnis einer Krankheit = 1 − Posterior; die Menge enthält alle Krankheiten, deren Ergebnis höchstens die Schwelle ist. Bei richtigem Posterior die kleinsten Mengen bei gegebener Abdeckung im Mittel (in der Messreihe außer bei der dünnen Wissensbasis), aber ungleiche Abdeckung je Klasse.\n"
-            "- **APS:** Ergebnis einer Krankheit = Masse aller strikt höher gereihten Krankheiten (nicht randomisiert, Gleichstände nach Index); die Menge ist ein Anfangsstück der Rangliste.\n"
+            "- **LAC:** Score einer Krankheit = 1 − Posterior; die Menge enthält alle Krankheiten, deren Score höchstens die Schwelle ist. Bei richtigem Posterior die kleinsten Mengen bei gegebener Abdeckung im Mittel (in der Messreihe außer bei der dünnen Wissensbasis), aber ungleiche Abdeckung je Klasse.\n"
+            "- **APS:** Score einer Krankheit = Masse aller strikt höher gereihten Krankheiten (nicht randomisiert, Gleichstände nach Index); die Menge ist ein Anfangsstück der Rangliste.\n"
             "- **Mondrian-LAC:** LAC mit je einer eigenen Schwelle für die Klassen 1–2, 3–4 und 5 und mehr dokumentierte Merkmale; die Abdeckung stimmt je Klasse, wenn die Kalibrierpatienten der Klasse austauschbar mit den Testpatienten der Klasse sind.\n"
             "- **Feste Top-k-Liste:** immer die k wahrscheinlichsten Krankheiten; die Abdeckung ist dann ein Ergebnis, kein Versprechen."
         )
@@ -176,7 +176,7 @@ with st.expander("🔧 Wie wir das erreichen – vollständiger Methodenvergleic
     with tab_k:
         n_cal_show = m.runs[0].n_cal
         rang = ((n_cal_show + 1) * settings.target + 99) // 100
-        st.markdown(f"Mit {n_cal_show} Kalibrierpatienten und Ziel {settings.target} Prozent ist die Schwelle das **{rang}.** kleinste Ergebnis der Kalibrierpatienten "
+        st.markdown(f"Mit {n_cal_show} Kalibrierpatienten und Ziel {settings.target} Prozent ist die Schwelle der **{rang}.** kleinste Score der Kalibrierpatienten "
                     "(Rang ⌈(n + 1) · Ziel⌉, exakt in ganzen Prozent gerechnet). Gibt es weniger Kalibrierpatienten, als der Rang verlangt, enthält die Menge alle Krankheiten.")
         th = m.runs[0].methods[method_key]["thresholds"]
         if method_key == "MONDRIAN":
@@ -268,15 +268,15 @@ with st.expander("📐 Mathematische Formulierung"):
 | $k_x$ | Klasse des Patienten nach der Zahl dokumentierter Merkmale |
         """
     )
-    st.markdown("Nichtkonformität (LAC beziehungsweise APS, nicht randomisiert). Die APS-Summe läuft über die Krankheiten mit strikt höherem Posterior; bei gleichem Posterior ordnet die Rechnung stabil nach Index und zählt die nach Index davor gereihten Krankheiten mit, die Formel mit „>“ gilt also ohne Gleichstände wörtlich:")
+    st.markdown("Score, Nichtkonformität (LAC beziehungsweise APS, nicht randomisiert). Die APS-Summe läuft über die Krankheiten mit strikt höherem Posterior; bei gleichem Posterior ordnet die Rechnung stabil nach Index und zählt die nach Index davor gereihten Krankheiten mit, die Formel mit „>“ gilt also ohne Gleichstände wörtlich:")
     st.latex(r"s_{\mathrm{LAC}}(x, d) = 1 - P(d \mid x), \qquad s_{\mathrm{APS}}(x, d) = \sum_{d' :\, P(d' \mid x) > P(d \mid x)} P(d' \mid x)")
-    st.markdown("Schwelle und Menge (Rang $\\lceil (n + 1)(1 - \\alpha) \\rceil$ in den sortierten Ergebnissen der wahren Krankheiten der Kalibrierpatienten; ist der Rang größer als $n$, ist die Schwelle unendlich):")
+    st.markdown("Schwelle und Menge (Rang $\\lceil (n + 1)(1 - \\alpha) \\rceil$ in den sortierten Scores der wahren Krankheiten der Kalibrierpatienten; ist der Rang größer als $n$, ist die Schwelle unendlich):")
     st.latex(r"\hat q = s_{(\lceil (n + 1)(1 - \alpha) \rceil)}, \qquad \mathcal{C}(x) = \{\, d : s(x, d) \le \hat q \,\}")
-    st.markdown("Garantie (Austauschbarkeit von Kalibrier- und Testpatient, Mittel über die Ziehung der Kalibriermenge und des Testpatienten; die obere Grenze gilt für stetige Ergebnisse ohne Gleichstände):")
+    st.markdown("Garantie (Austauschbarkeit von Kalibrier- und Testpatient, Mittel über die Ziehung der Kalibriermenge und des Testpatienten; die obere Grenze gilt für stetige Scores ohne Gleichstände):")
     st.latex(r"1 - \alpha \;\le\; \mathbb{P}\bigl(d_{\mathrm{test}} \in \mathcal{C}(x_{\mathrm{test}})\bigr) \;\le\; 1 - \alpha + \frac{1}{n + 1}")
     st.markdown("Mondrian-LAC: eine Schwelle je Klasse $k$, aus den Kalibrierpatienten dieser Klasse (Austauschbarkeit je Klasse):")
     st.latex(r"\hat q_k = s^{(k)}_{(\lceil (n_k + 1)(1 - \alpha) \rceil)}")
-    st.markdown("Abdeckung einer festen Kalibrierung (stetige Ergebnisse ohne Gleichstände, $\\ell = \\lfloor (n + 1)\\alpha \\rfloor$):")
+    st.markdown("Abdeckung einer festen Kalibrierung (stetige Scores ohne Gleichstände, $\\ell = \\lfloor (n + 1)\\alpha \\rfloor$):")
     st.latex(r"\mathrm{Abd.} \sim \mathrm{Beta}(n + 1 - \ell,\; \ell), \qquad \mathbb{E} = \frac{n + 1 - \ell}{n + 1}")
     st.caption("Der Formelblock zeigt Nichtkonformität, Schwelle, Garantie, Mondrian-Schwelle und die Verteilung der Abdeckung. Nicht in den Gleichungen stehen: der Erzeuger der Welt und die Schätzung der Häufigkeiten (Add-½-Glättung); sie stehen im README und im Code.")
 
