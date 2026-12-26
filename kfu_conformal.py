@@ -36,7 +36,7 @@ def lac_scores_all(P: np.ndarray) -> np.ndarray:
 
 
 def aps_scores_all(P: np.ndarray) -> np.ndarray:
-    """APS-Ergebnis (nicht randomisiert): Masse der strikt höher gereihten Krankheiten (Rangfolge nach Posterior, bei Gleichstand nach Index)."""
+    """APS vereinfacht (ohne den Zufallsanteil von Romano u. a. 2020): Masse der strikt höher gereihten Krankheiten (Rangfolge nach Posterior, bei Gleichstand nach Index)."""
     order = np.argsort(-P, axis=1, kind="stable")
     sorted_p = np.take_along_axis(P, order, axis=1)
     above = np.cumsum(sorted_p, axis=1) - sorted_p

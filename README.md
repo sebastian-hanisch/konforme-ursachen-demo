@@ -1,7 +1,6 @@
 # Konforme Ursachenmenge – eine Menge statt einer Rangliste – Streamlit-Demo
 
-<!-- TODO nach dem Deploy: direkt hierher den Live-Link setzen (Leerzeile davor und danach):
-**[→ Demo live ausprobieren](https://sebastianhanisch-konforme-ursachen-demo.streamlit.app/)** -->
+**[→ Demo live ausprobieren](https://sebastianhanisch-konforme-ursachen-demo.streamlit.app/)**
 
 Konzept-Demo der Linie **Erkennen unter Unsicherheit** auf der Website „Sebastian Hanisch – Operations Research und Machine Learning“ (Bereich Lernen). Statt einer Rangliste möglicher **seltener Krankheiten** nennt die Demo eine **Menge**, die die wahre Krankheit mit einer vorgegebenen **Ziel-Abdeckung** enthalten soll (**Split-Konformal**: eine Schwelle aus einer Kalibriermenge von Patienten mit bekannter Krankheit). Sie zeigt, **was dieses Versprechen zusagt, was es hält und wo es bricht**: Drei Verfahren (LAC, APS, Mondrian-LAC) werden auf derselben erfundenen Welt gemessen, mit einer festen Top-5-Liste als Vergleich. **Lehrmodell mit erfundenen Daten, keine medizinische Beratung** und keine Diagnoseempfehlung. Alle Aussagen gelten für diese Welt, diese Einstellungen und die gemessene Regel jedes Verfahrens.
 
@@ -53,7 +52,7 @@ Dieser Demo ging eine frühere Rechnung mit dem Zufallsgenerator von NumPy vorau
 | Verfahren | Score (Nichtkonformität) eines Patienten und einer Krankheit | Grenze |
 |---|---|---|
 | **LAC** | 1 − Posterior der Krankheit | bei richtigem Posterior die kleinsten Mengen bei gegebener Abdeckung im Mittel (Messreihe: außer bei der dünnen Wissensbasis); die Abdeckung hängt an der Merkmalsklasse |
-| **APS** (nicht randomisiert) | Masse aller strikt höher gereihten Krankheiten (Gleichstand nach Index) | die Menge ist ein Anfangsstück der Rangliste; ohne Zufallsrundung gilt die obere Schranke der Abdeckung nur ohne Gleichstände (die untere gilt weiter) |
+| **APS** (vereinfacht, ohne Zufallsanteil) | Masse aller strikt höher gereihten Krankheiten (Gleichstand nach Index) | die Menge ist ein Anfangsstück der Rangliste; ohne Zufallsrundung gilt die obere Schranke der Abdeckung nur ohne Gleichstände (die untere gilt weiter) |
 | **Mondrian-LAC** | wie LAC, mit einer eigenen Schwelle je Klasse (1–2, 3–4, 5 und mehr dokumentierte Merkmale) | Abdeckung je Klasse nur für diese Klassen; keine Aussage über andere Gruppen |
 | **feste Top-k-Liste** | (Vergleich, kein Versprechen) die k wahrscheinlichsten Krankheiten | die Abdeckung ist ein Ergebnis, kein Versprechen |
 
@@ -141,6 +140,13 @@ Alle Zahlen: Messreihe `data/kfu_results.json` (10 Zellen, je zwei Mengen von 5 
 - **Die Merkmale sind in dieser Welt unabhängig gegeben die Krankheit gezogen;** bei abhängigen Merkmalen wäre Naive Bayes ein schlechteres Modell (nicht gemessen). Das Versprechen hängt nicht vom Modell ab, die Größe der Menge schon (Wissensbasis aus 3 Fällen: Abdeckung hält, Menge das 5,5-fache).
 - **Nur an erfundenen Welten geprüft;** keine echten Patientendaten, keine echte Wissensbasis (HPO, Orphanet), keine Ontologie, keine medizinische Beratung.
 
+## Literatur
+
+- **Split-Konformal und Garantie:** A. N. Angelopoulos, S. Bates, A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification ([arXiv:2107.07511](https://arxiv.org/abs/2107.07511)): Schwelle und Garantie (Abschnitt 1), Beta-Verteilung der Abdeckung bei fester Kalibrierung (Abschnitt 3.2), eine Schwelle je Gruppe (Abschnitt 4.1, dort „group-balanced“).
+- **LAC:** M. Sadinle, J. Lei, L. Wasserman, Least Ambiguous Set-Valued Classifiers with Bounded Error Levels ([arXiv:1609.00451](https://arxiv.org/abs/1609.00451)).
+- **APS:** Y. Romano, M. Sesia, E. J. Candès, Classification with Valid and Adaptive Coverage ([arXiv:2006.02544](https://arxiv.org/abs/2006.02544)). Ihr Score enthält einen zufälligen Anteil der eigenen Masse der Krankheit; die Demo setzt diesen Anteil fest auf 0. Die Form bei Angelopoulos und Bates (Abschnitt 2.1) kommt ohne Zufall aus und zählt die eigene Masse immer mit; auch das ist eine andere Regel als die der Demo.
+- **Abdeckung je Klasse (Mondrian) und bei fester Kalibrierung:** V. Vovk, Conditional Validity of Inductive Conformal Predictors ([arXiv:1209.2673](https://arxiv.org/abs/1209.2673)).
+
 ## Verwandte Demos mit demselben mathematischen Modell
 
 - [`phaenotyp-ranking-demo`](https://github.com/sebastian-hanisch/phaenotyp-ranking-demo): dieselbe Welt und derselbe Posterior von Naive Bayes; dort die **Rangliste** und ihr Recall@5 gegen das Orakel, hier die **Menge** mit Abdeckungsversprechen. Kopierte Module (`kfu_rng.py`, `kfu_stream.py`, `kfu_world.py`, `kfu_rankers.py`, `kfu_metrics.py`).
@@ -149,7 +155,7 @@ Alle Zahlen: Messreihe `data/kfu_results.json` (10 Zellen, je zwei Mengen von 5 
 - [`kalibrierung-schwelle-demo`](https://github.com/sebastian-hanisch/kalibrierung-schwelle-demo): aus einer Wahrscheinlichkeit eine Entscheidung; dort muss die Wahrscheinlichkeit als Häufigkeit stimmen, hier nicht: auch mit einer Wissensbasis aus 3 Fällen hält die Abdeckung im Mittel (Befunde), nur die Menge wird größer.
 - [`grobe-merkmale-demo`](https://github.com/sebastian-hanisch/grobe-merkmale-demo): dieselbe Welt, Merkmale nur als Oberbegriff dokumentiert; dort die **Rangliste** mit Oberbegriffen, hier die **Menge** mit Abdeckungsversprechen (gleiche Linie Erkennen unter Unsicherheit).
 
-## Verifikation (272 Tests)
+## Verifikation (273 Tests)
 
 - **Mini-Instanz** (`tests/test_mini_enumeration.py`): 3 Krankheiten, 3 Merkmale, 8 Muster; alle 13.824 geordneten Kalibriertripel der Größe 3 und alle Testpatienten werden aufgezählt; die exakte Abdeckung liegt bei LAC und APS mindestens bei ⌈(n + 1) · Ziel⌉ / (n + 1), bei Mondrian je Klasse mindestens beim Ziel; die Schwelle stimmt mit einem unabhängigen Rechenweg (Einfügesortierung, Ganzzahlrechnung) überein, die Mengen gehen in die exakte Abdeckung ein. Die obere Schranke gilt bei APS wegen der Gleichstände nicht, das ist ein Test.
 - **Einheiten gegen Handrechnung** (`tests/test_conformal.py`): Schwelle (auch unendlich), Klassen, Nichtkonformität LAC und APS, Mondrian-Schwellen, Mengen, Auswertung.
@@ -200,7 +206,7 @@ Alle Zahlen: Messreihe `data/kfu_results.json` (10 Zellen, je zwei Mengen von 5 
 
 ## Bewusst nicht enthalten
 
-- **Verlustorientierte Mengen, gruppenbedingte Garantien über Mondrian hinaus, Zufallsrundung beim APS, Rückwärts-Konformal, verzögerte oder zensierte Daten:** gemessen sind nur LAC, APS (nicht randomisiert) und Mondrian-LAC.
+- **Verlustorientierte Mengen, gruppenbedingte Garantien über Mondrian hinaus, Zufallsrundung beim APS, Rückwärts-Konformal, verzögerte oder zensierte Daten:** gemessen sind nur LAC, APS (ohne Zufallsanteil) und Mondrian-LAC.
 - **Andere Gruppen als die Klassen nach Merkmalszahl** (Alter, Herkunft, Klinik): die Welt hat sie nicht.
 - **Echte Daten, echte Wissensbasis, Ontologie:** erfundene Welt.
 - **Eine Empfehlung oder Diagnose:** Lehrmodell, keine medizinische Beratung.

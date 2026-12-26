@@ -35,7 +35,7 @@ st.markdown(
     """
 Statt einer Rangliste möglicher **seltener Krankheiten** nennt die Demo eine **Menge**: Sie soll die wahre Krankheit mit einer vorher gewählten Wahrscheinlichkeit enthalten, der **Ziel-Abdeckung**.
 Dazu wird eine **Schwelle** an einer **Kalibriermenge** von Patienten mit bekannter Krankheit bestimmt (**Split-Konformal**). Die Demo zeigt, was dieses **Versprechen** wirklich zusagt:
-es ist garantiert **im Mittel über alle Patienten**, wenn Kalibrier- und Testpatienten **austauschbar** sind; es gilt nicht für jeden Patienten und nicht für jede Gruppe. Wer das zuerst ohne Fachbegriffe verstehen will, öffnet „💬 In einfachen Worten“.
+es ist garantiert **im Mittel über alle Patienten und über die Ziehung der Kalibriermenge**, wenn Kalibrier- und Testpatienten **austauschbar** sind; es gilt nicht für jeden Patienten und nicht für jede Gruppe. Wer das zuerst ohne Fachbegriffe verstehen will, öffnet „💬 In einfachen Worten“.
 
 **Lehrmodell mit erfundenen Daten, keine medizinische Beratung.** Alle Aussagen gelten für diese Welt, nicht für echte Krankheiten.
 
@@ -168,7 +168,7 @@ with st.expander("🔧 Wie wir das erreichen – vollständiger Methodenvergleic
         st.markdown(UI.method_table(kz["summary"]))
         st.markdown(
             "- **LAC:** Score einer Krankheit = 1 − Posterior; die Menge enthält alle Krankheiten, deren Score höchstens die Schwelle ist. Bei richtigem Posterior die kleinsten Mengen bei gegebener Abdeckung im Mittel (in der Messreihe außer bei der dünnen Wissensbasis), aber ungleiche Abdeckung je Klasse.\n"
-            "- **APS:** Score einer Krankheit = Masse aller strikt höher gereihten Krankheiten (nicht randomisiert, Gleichstände nach Index); die Menge ist ein Anfangsstück der Rangliste.\n"
+            "- **APS:** Score einer Krankheit = Masse aller strikt höher gereihten Krankheiten (vereinfachtes APS ohne Zufallsanteil, Gleichstände nach Index); die Menge ist ein Anfangsstück der Rangliste.\n"
             "- **Mondrian-LAC:** LAC mit je einer eigenen Schwelle für die Klassen 1–2, 3–4 und 5 und mehr dokumentierte Merkmale; die Abdeckung stimmt je Klasse, wenn die Kalibrierpatienten der Klasse austauschbar mit den Testpatienten der Klasse sind.\n"
             "- **Feste Top-k-Liste:** immer die k wahrscheinlichsten Krankheiten; die Abdeckung ist dann ein Ergebnis, kein Versprechen."
         )
@@ -228,7 +228,7 @@ with st.expander("⚠️ Annahmen, Grenzen und bekannte Probleme"):
 **Grenzen.** Das Versprechen gilt im Mittel über Patienten, über die Ziehung der Kalibriermenge und nur unter Austauschbarkeit. Für eine einzelne Kalibrierung streut die Abdeckung (Kernfrage 4). Fünf Welten je Messung: die Streuung über die
 Welten ist ausgewiesen, Unterschiede unter der Toleranz oder unter zwei Standardfehlern werden nicht gedeutet. Mondrian gilt nur für die gewählte Klasseneinteilung; die Demo prüft keine anderen Gruppen.
 
-**Bekannte Probleme und Unsicherheiten.** Nur an erfundenen Welten geprüft; keine echten Patientendaten, keine echte Wissensbasis (HPO, Orphanet), keine Ontologie. APS ist nicht randomisiert gerechnet. Die Aussagen gelten für die gemessenen Zellen
+**Bekannte Probleme und Unsicherheiten.** Nur an erfundenen Welten geprüft; keine echten Patientendaten, keine echte Wissensbasis (HPO, Orphanet), keine Ontologie. APS ist vereinfacht gerechnet: ohne den zufälligen Anteil, den Romano u. a. (2020) zum Score addieren. Die Aussagen gelten für die gemessenen Zellen
 und die gemessene Regel jedes Verfahrens, nicht für die Methodenklasse. **Keine medizinische Beratung, keine Diagnoseempfehlung.**
 """
     )
@@ -253,22 +253,7 @@ with st.expander("📐 Mathematische Formulierung"):
         """
     )
     # erklaerseite:lesehilfe:end
-    st.markdown(
-        r"""
-**Lesehilfe.** Gegeben: der Posterior $P(d \mid x)$ eines Modells für einen Patienten mit dokumentierten Merkmalen $x$, dazu Kalibrierpatienten $(x_i, d_i)$, $i = 1, \dots, n$. Gesucht: eine Menge $\mathcal{C}(x)$ von Krankheiten.
-
-| Symbol | Bedeutung |
-|---|---|
-| $d$, $x$ | Krankheit, dokumentierte Merkmale |
-| $s(x, d)$ | Nichtkonformität: klein = plausibel |
-| $n$ | Zahl der Kalibrierpatienten |
-| $\hat q$ | Schwelle |
-| $1 - \alpha$ | Ziel-Abdeckung |
-| $\ell$ | $\lfloor (n + 1)\alpha \rfloor$ |
-| $k_x$ | Klasse des Patienten nach der Zahl dokumentierter Merkmale |
-        """
-    )
-    st.markdown("Score, Nichtkonformität (LAC beziehungsweise APS, nicht randomisiert). Die APS-Summe läuft über die Krankheiten mit strikt höherem Posterior; bei gleichem Posterior ordnet die Rechnung stabil nach Index und zählt die nach Index davor gereihten Krankheiten mit, die Formel mit „>“ gilt also ohne Gleichstände wörtlich:")
+    st.markdown("Score, Nichtkonformität (LAC beziehungsweise APS in vereinfachter Form ohne Zufallsanteil, in Anlehnung an Romano u. a. 2020). Die APS-Summe läuft über die Krankheiten mit strikt höherem Posterior; bei gleichem Posterior ordnet die Rechnung stabil nach Index und zählt die nach Index davor gereihten Krankheiten mit, die Formel mit „>“ gilt also ohne Gleichstände wörtlich:")
     st.latex(r"s_{\mathrm{LAC}}(x, d) = 1 - P(d \mid x), \qquad s_{\mathrm{APS}}(x, d) = \sum_{d' :\, P(d' \mid x) > P(d \mid x)} P(d' \mid x)")
     st.markdown("Schwelle und Menge (Rang $\\lceil (n + 1)(1 - \\alpha) \\rceil$ in den sortierten Scores der wahren Krankheiten der Kalibrierpatienten; ist der Rang größer als $n$, ist die Schwelle unendlich):")
     st.latex(r"\hat q = s_{(\lceil (n + 1)(1 - \alpha) \rceil)}, \qquad \mathcal{C}(x) = \{\, d : s(x, d) \le \hat q \,\}")

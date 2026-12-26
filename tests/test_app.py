@@ -128,3 +128,8 @@ def test_verschobene_dokumentation_zeigt_das_gebrochene_versprechen():
     at = _fresh()
     at.sidebar.button(key="preset_Verschobene Dokumentation").click().run(timeout=TIMEOUT)
     assert any("Das Versprechen hält hier nicht" in w.value for w in at.warning)
+
+
+def test_lesehilfe_steht_genau_einmal():
+    at = _fresh()
+    assert sum(m.value.count("**Lesehilfe.**") for m in at.markdown) == 1
